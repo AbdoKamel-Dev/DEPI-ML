@@ -19,7 +19,7 @@ Training work from the DEPI machine learning track. This repository is a fork of
 pip install -r "Code/cars/requirements.txt"
 ```
 
-Then start the app you want with `streamlit run app.py` (or the cars app). Each app looks for its data and model files next to its own script, so it does not matter which folder you start it from.
+Then start the app you want with `streamlit run app.py` (or the cars app). The app in `Code/Practice Project/` and `Code/cars/price_app.py` look for their data and model files next to their own script, so it does not matter which folder you start them from. `Code/cars/cars_app.py` still reads its files from the folder you run it in.
 
 ## Note
 
