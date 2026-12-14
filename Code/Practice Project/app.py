@@ -2,11 +2,38 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 import pickle
+from pathlib import Path
+
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+
+BASE_DIR = Path(__file__).resolve().parent
 
 st.title('Employee Attrition Prediction')
 
 
-data = pd.read_csv('data_cleaned.csv')
+data = pd.read_csv(BASE_DIR / 'data_cleaned.csv')
+
+
+@st.cache_resource
+def load_model():
+    # model.pkl was never committed. The notebook's chosen "best model" is a
+    # LogisticRegression that was never fitted, so the app trains one here on
+    # the same 80/20 split the notebook used, with the preprocessor.pkl that
+    # is committed in this folder.
+    prep = pickle.load(open(BASE_DIR / 'preprocessor.pkl', 'rb'))
+    X = data.drop('Attrition', axis=1)
+    y = data['Attrition']
+    X_train, _, y_train, _ = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+    clf = LogisticRegression(max_iter=1000)
+    clf.fit(prep.transform(X_train), y_train)
+    return prep, clf
+
+
+prep, model = load_model()
+
 
 age = st.number_input('Age', min_value=data.Age.min(),  max_value=data.Age.max())
 
@@ -71,12 +98,8 @@ data = pd.DataFrame({'Age': [age],
                      'Company Reputation': [company_reputation]
                     })
 
-prep = pickle.load(open('preprocessor.pkl', 'rb'))
-model = pickle.load(open('model.pkl', 'rb'))
-
 
 X_prep = prep.transform(data)
 y_pred = model.predict(X_prep)
 
 st.success('Predicted Attrition: {}'.format(y_pred[0]))
-
