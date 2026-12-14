@@ -9,7 +9,7 @@
 Training work from the DEPI machine learning track. This repository is a fork of [a7madmostafa/DEPI-ML](https://github.com/a7madmostafa/DEPI-ML).
 
 - `Code/Churn/` - customer churn work: `churn.ipynb` and the Telco customer churn dataset it uses.
-- `Code/Practice Project/` - employee attrition: `Data Analysis and Cleaning.ipynb`, `Preprocessing.ipynb`, `Modelling.ipynb`, the prepared CSV files, and `app.py`, a Streamlit app that takes employee details and predicts attrition. The app needs `preprocessor.pkl` and `model.pkl` from its own folder.
+- `Code/Practice Project/` - employee attrition: `Data Analysis and Cleaning.ipynb`, `Preprocessing.ipynb`, `Modelling.ipynb`, the prepared CSV files, and `app.py`, a Streamlit app that takes employee details and predicts attrition. It uses the committed `preprocessor.pkl` and trains its LogisticRegression on first run.
 - `Code/cars/` - used car price prediction: the notebooks, `price_app.py` and `cars_app.py`, the cleaned data and model files, and `requirements.txt` (numpy, pandas, streamlit).
 - `PDF/` - session material.
 
@@ -19,8 +19,10 @@ Training work from the DEPI machine learning track. This repository is a fork of
 pip install -r "Code/cars/requirements.txt"
 ```
 
-Then run `streamlit run app.py` (or the cars app) from inside that app's own folder, because each app loads its data and model files from the working directory.
+Then start the app you want with `streamlit run app.py` (or the cars app). Each app looks for its data and model files next to its own script, so it does not matter which folder you start it from.
 
 ## Note
 
-`Code/cars/price_app.py` begins by changing the working directory to a local Windows path with `os.chdir(r'H:\...')`. That line has to be removed or pointed at the folder holding the files before the app will run anywhere else.
+`preprocessor.pkl` in `Code/Practice Project/` was saved with scikit-learn 1.4.2. Newer versions load it and print a version warning, and the predictions still work.
+
+The app in `Code/Practice Project/` trains its own LogisticRegression on first run, because the notebook's saved "best model" was a LogisticRegression that was never fitted.
