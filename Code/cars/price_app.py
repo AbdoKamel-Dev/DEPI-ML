@@ -3,15 +3,14 @@ import streamlit as st
 import pickle
 import numpy as np
 import pandas as pd
-import os
+from pathlib import Path
 
-os.chdir(r'H:\My Drive\IBM Data Science G2\03- Machine Learning')
+BASE_DIR = Path(__file__).resolve().parent
 st.title('Car Price Prediction App')
 
-model = pickle.load(open('model.pkl', 'rb'))
-preprocessor = pickle.load(open('preprocessor.pkl', 'rb'))
+model = pickle.load(open(BASE_DIR / 'model.pkl', 'rb'))
 
-X = pd.read_csv('cleaned_data.csv')
+X = pd.read_csv(BASE_DIR / 'cleaned_data.csv')
 
 
 # brand = st.selectbox( 'Brand', X['Brand'].unique())
@@ -27,7 +26,9 @@ X = pd.read_csv('cleaned_data.csv')
 # mileage = st.number_input( 'Mileage', min_value = X['Mileage(kmpl)'].min(), max_value = X['Mileage(kmpl)'].max())
 # year = st.number_input( 'Year', min_value = 1998, max_value = 2019)
 # age = 2022 - year
-new_data = X.iloc[:1]
+# model.pkl is a full pipeline (imputation, encoding, scaling, then Ridge), so it
+# takes the raw columns. Price is the target, so it is dropped here.
+new_data = X.drop(columns=['Price'], errors='ignore').iloc[:1]
 # new_data = pd.DataFrame( {
 #     'Location': location,
 #     'Kilometers_Driven': kilometers_driven,
@@ -43,7 +44,6 @@ new_data = X.iloc[:1]
 #     'Mileage(kmpl)': mileage
 # }, index = [0])
 
-data_prep = preprocessor.transform( new_data )
-pred = model.predict( data_prep )
+pred = model.predict( new_data )
 
 st.write( 'The predicted price of the car is', pred[0] )
